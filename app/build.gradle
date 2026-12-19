@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// Release key: put app/release.jks and set env KS_PASS (alias: lg). Otherwise the debug key is used.
+def ksFile = file('release.jks')
+def ksPass = System.getenv('KS_PASS')
+def useRelease = ksFile.exists() && ksPass
+
+android {
+    namespace 'org.liquidglass.dev'
+    compileSdk 34
+    ndkVersion '26.1.10909125'
+    defaultConfig {
+        applicationId 'org.liquidglass.dev'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    signingConfigs {
+        if (useRelease) {
+            release {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias 'lg'
+                keyPassword ksPass
+            }
+        }
+    }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+    buildTypes {
+        release {
+            signingConfig useRelease ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+}

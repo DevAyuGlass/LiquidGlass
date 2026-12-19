@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+def ksFile = file('../app/release.jks')
+def ksPass = System.getenv('KS_PASS')
+def useRelease = ksFile.exists() && ksPass
+
+android {
+    namespace 'org.liquidglass.dev.xposed'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'org.liquidglass.dev.xposed'
+        minSdk 33            // AGSL RuntimeShader; the target ROM is Android 17 (API 37)
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (useRelease) {
+            release { storeFile ksFile; storePassword ksPass; keyAlias 'lg'; keyPassword ksPass }
+        }
+    }
+    buildTypes {
+        release { signingConfig useRelease ? signingConfigs.release : signingConfigs.debug }
+    }
+    lint { abortOnError false }
+}
+dependencies {
+    compileOnly project(':xposed-stub')   // real classes are provided by LSPosed at runtime
+}

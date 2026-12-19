@@ -1,0 +1,22 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    env:
+      KS_B64: ${{ secrets.KS_B64 }}
+      KS_PASS: ${{ secrets.KS_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.7 }
+      - name: Decode keystore (optional)
+        if: env.KS_B64 != ''
+        run: echo "$KS_B64" | base64 -d > app/release.jks
+      - run: gradle assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: org.liquidglass.dev
+          path: "**/build/outputs/apk/release/*.apk"
